@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogiFeedback • Logistics Review Dashboard</title>
+    <!-- Font Awesome for icons (optional but nice) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        /* header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo-area h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-area span {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #64748b;
+            display: block;
+            margin-top: 4px;
+            letter-spacing: 0.3px;
+        }
+
+        .live-badge {
+            background: white;
+            padding: 0.6rem 1.4rem;
+            border-radius: 40px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            color: #1e293b;
+            border: 1px solid #ffffff50;
+            backdrop-filter: blur(4px);
+        }
+
+        .pulse {
+            width: 10px;
+            height: 10px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.5); } 70% { box-shadow: 0 0 0 10px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+
+        /* stat cards */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.6rem 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.03), 0 8px 10px -6px rgba(0,0,0,0.02);
+            transition: all 0.2s ease;
+            border: 1px solid #ffffff70;
+            backdrop-filter: blur(2px);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 30px -10px rgba(0,0,0,0.08);
+        }
+
+        .stat-title {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 0.6rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        .stat-trend {
+            font-size: 0.85rem;
+            margin-top: 0.7rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .trend-up { color: #10b981; background: #d1fae5; padding: 0.2rem 0.6rem; border-radius: 40px; }
+        .trend-down { color: #ef4444; background: #fee2e2; padding: 0.2rem 0.6rem; border-radius: 40px; }
+        .trend-warn { color: #f59e0b; background: #fef3c7; padding: 0.2rem 0.6rem; border-radius: 40px; }
+
+        /* input card */
+        .input-card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.8rem 2rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 15px 30px -12px rgba(0,0,0,0.05);
+            border: 1px solid #f1f5f9;
+        }
+
+        .input-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-title i { color: #3b82f6; background: #eff6ff; padding: 8px; border-radius: 14px; }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 1 1 180px;
+        }
+
+        .form-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 0.3rem;
+            display: block;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            background: #f8fafc;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px #bfdbfe;
+            background: white;
+        }
+
+        .add-btn {
+            background: #1e293b;
+            color: white;
+            border: none;
+            padding: 0.8rem 2.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 10px 15px -3px #1e293b30;
+            border: 1px solid #334155;
+        }
+
+        .add-btn:hover {
+            background: #0f172a;
+            transform: scale(1.02);
+            box-shadow: 0 15px 20px -5px #1e293b50;
+        }
+
+        /* filters */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .filter-btn {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 0.6rem 1.4rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .filter-btn:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: #1e293b;
+            color: white;
+            border-color: #1e293b;
+        }
+
+        .filter-btn.negative {
+            border-color: #ef4444;
+            color: #b91c1c;
+            background: #fef2f2;
+        }
+
+        .filter-btn.negative:hover {
+            background: #fee2e2;
+        }
+
+        /* reviews table */
+        .reviews-section {
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.05);
+            border: 1px solid #f0f4f9;
+        }
+
+        .review-header {
+            display: grid;
+            grid-template-columns: 100px 100px 1fr 110px 130px;
+            padding: 1.2rem 1.8rem;
+            background: #fcfdfe;
+            border-bottom: 1px solid #edf2f7;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .review-row {
+            display: grid;
+            grid-template-columns: 100px 100px 1fr 110px 130px;
+            padding: 1.2rem 1.8rem;
+            align-items: center;
+            border-bottom: 1px solid #f1f5f9;
+            transition: background 0.15s;
+        }
+
+        .review-row:hover {
+            background: #fafdff;
+        }
+
+        .review-row.negative-highlight {
+            background: #fef2f2;
+            border-left: 5px solid #ef4444;
+            border-radius: 0;
+        }
+
+        .review-row.negative-highlight:hover {
+            background: #fee8e8;
+        }
+
+        .platform {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .platform i { font-size: 1.2rem; width: 24px; }
+        .google { color: #4285f4; }
+        .yandex { color: #fc0; }
+        .social { color: #1da1f2; }
+
+        .rating-stars {
+            color: #fbbf24;
+            letter-spacing: 2px;
+            font-size: 1.1rem;
+        }
+        .rating-badge {
+            display: inline-block;
+            padding: 0.2rem 0.7rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 6px;
+        }
+        .badge-positive { background: #d1fae5; color: #065f46; }
+        .badge-neutral { background: #fef3c7; color: #92400e; }
+        .badge-negative { background: #fee2e2; color: #b91c1c; }
+
+        .review-text {
+            font-size: 0.95rem;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+        .review-meta {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 0.3rem 0.9rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+        .status.new { background: #ef444420; color: #b91c1c; font-weight: 600; }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+        }
+        .action-btn {
+            background: none;
+            border: 1px solid #e2e8f0;
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s;
+            background: white;
+        }
+        .action-btn:hover {
+            background: #1e293b;
+            color: white;
+            border-color: #1e293b;
+        }
+        .note-btn {
+            border: none;
+            background: #f1f5f9;
+            font-size: 1rem;
+            padding: 0.4rem 0.8rem;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1e293b;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 60px;
+            font-weight: 500;
+            box-shadow: 0 15px 30px -10px #1e293b80;
+            opacity: 0;
+            transition: 0.2s;
+            pointer-events: none;
+        }
+        .toast-msg.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+
+        <!-- header -->
+        <div class="header">
+            <div class="logo-area">
+                <h1>LogiFeedback <span style="font-size:1rem;">⚡ for last‑mile logistics</span></h1>
+                <span><i class="fas fa-map-pin" style="margin-right:4px;"></i> unified review hub</span>
+            </div>
+            <div class="live-badge">
+                <span class="pulse"></span>
+                <span>March 18, 2026 · 14:32</span>
+                <i class="fas fa-chevron-down" style="font-size:12px; opacity:0.6;"></i>
+            </div>
+        </div>
+
+        <!-- stats -->
+        <div class="stat-grid">
+            <div class="stat-card"><div class="stat-title"><i class="far fa-star" style="margin-right:5px;"></i> total reviews</div><div class="stat-value">147</div><div class="stat-trend"><span class="trend-up"><i class="fas fa-arrow-up"></i> 12 this week</span></div></div>
+            <div class="stat-card"><div class="stat-title"><i class="fas fa-chart-line"></i> avg rating</div><div class="stat-value">4.2</div><div class="stat-trend"><span class="trend-down"><i class="fas fa-arrow-down"></i> 0.3 from last month</span></div></div>
+            <div class="stat-card"><div class="stat-title"><i class="fas fa-exclamation-triangle" style="color:#ef4444;"></i> negative reviews</div><div class="stat-value">23</div><div class="stat-trend"><span class="trend-warn"><i class="fas fa-clock"></i> 8 unresolved</span></div></div>
+            <div class="stat-card"><div class="stat-title"><i class="fas fa-reply-all"></i> response rate</div><div class="stat-value">78%</div><div class="stat-trend"><span class="trend-up">within 24h</span></div></div>
+        </div>
+
+        <!-- user input card (add sample) -->
+        <div class="input-card">
+            <div class="input-title">
+                <i class="fas fa-plus-circle"></i> Add a sample review
+                <span style="font-size:0.8rem; font-weight:normal; margin-left:auto; color:#94a3b8;"><i class="far fa-keyboard"></i> test your dashboard</span>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label><i class="far fa-compass"></i> Platform</label>
+                    <select id="platformSelect">
+                        <option value="Google Maps">Google Maps</option>
+                        <option value="Yandex Maps">Yandex Maps</option>
+                        <option value="Social Media">Social Media</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-star"></i> Rating</label>
+                    <select id="ratingSelect">
+                        <option value="1">1 star</option>
+                        <option value="2">2 stars</option>
+                        <option value="3">3 stars</option>
+                        <option value="4">4 stars</option>
+                        <option value="5">5 stars</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label><i class="far fa-user"></i> Customer</label>
+                    <input type="text" id="customerName" placeholder="e.g. M. Petrova" value="Ivan D.">
+                </div>
+                <div class="form-group">
+                    <label><i class="far fa-comment"></i> Review</label>
+                    <input type="text" id="reviewText" placeholder="Short review..." value="Parcel arrived damaged">
+                </div>
+                <button class="add-btn" id="addReviewBtn"><i class="fas fa-paper-plane"></i> Add review</button>
+            </div>
+            <p style="font-size:0.75rem; color:#94a3b8; margin-top:1rem;"><i class="fas fa-info-circle"></i> New review will appear at the top (demo UI – shows toast)</p>
+        </div>
+
+        <!-- filter bar -->
+        <div class="filter-bar">
+            <button class="filter-btn active">All reviews</button>
+            <button class="filter-btn negative"><i class="fas fa-exclamation-circle"></i> Negative only</button>
+            <button class="filter-btn"><i class="fab fa-google"></i> Google Maps</button>
+            <button class="filter-btn"><i class="fas fa-map"></i> Yandex Maps</button>
+            <button class="filter-btn"><i class="fas fa-share-alt"></i> Social</button>
+            <button class="filter-btn"><i class="far fa-clock"></i> Unresponded</button>
+            <button class="filter-btn"><i class="far fa-sticky-note"></i> With notes</button>
+        </div>
+
+        <!-- reviews table -->
+        <div class="reviews-section">
+            <div class="review-header">
+                <div>Platform</div>
+                <div>Rating</div>
+                <div>Review</div>
+                <div>Status</div>
+                <div>Actions</div>
+            </div>
+
+            <div id="reviewsList">
+                <!-- review 1 negative -->
+                <div class="review-row negative-highlight" data-rating="2">
+                    <div class="platform"><i class="fab fa-google google"></i> <span>Google</span></div>
+                    <div><span class="rating-stars">★★</span><span class="rating-badge badge-negative">Negative</span></div>
+                    <div><div class="review-text">"Where is my parcel? 3 days late, nobody answers."</div><div class="review-meta"><span><i class="far fa-user"></i> Alex K.</span> <span><i class="far fa-clock"></i> 2h ago</span> <span>#LP78432</span></div></div>
+                    <div><span class="status new">New</span></div>
+                    <div class="actions"><button class="action-btn">Respond</button><button class="action-btn note-btn"><i class="far fa-sticky-note"></i></button></div>
+                </div>
+                <!-- review 2 negative -->
+                <div class="review-row negative-highlight" data-rating="1">
+                    <div class="platform"><i class="fas fa-map yandex"></i> <span>Yandex</span></div>
+                    <div><span class="rating-stars">★</span><span class="rating-badge badge-negative">Negative</span></div>
+                    <div><div class="review-text">"Driver left package at wrong door, rude on phone."</div><div class="review-meta"><span><i class="far fa-user"></i> Elena V.</span> <span><i class="far fa-clock"></i> 5h ago</span></div></div>
+                    <div><span class="status new">New</span></div>
+                    <div class="actions"><button class="action-btn">Respond</button><button class="action-btn note-btn"><i class="far fa-sticky-note"></i></button></div>
+                </div>
+                <!-- review 3 positive -->
+                <div class="review-row" data-rating="5">
+                    <div class="platform"><i class="fab fa-google google"></i> <span>Google</span></div>
+                    <div><span class="rating-stars">★★★★★</span><span class="rating-badge badge-positive">Positive</span></div>
+                    <div><div class="review-text">"Fast delivery, driver was super helpful."</div><div class="review-meta"><span><i class="far fa-user"></i> Dmitry S.</span> <span><i class="far fa-clock"></i> 1d ago</span></div></div>
+                    <div><span class="status">Responded</span></div>
+                    <div class="actions"><button class="action-btn">Respond</button><button class="action-btn note-btn"><i class="far fa-sticky-note"></i></button></div>
+                </div>
+                <!-- review 4 neutral -->
+                <div class="review-row" data-rating="3">
+                    <div class="platform"><i class="fas fa-share-alt social"></i> <span>Social</span></div>
+                    <div><span class="rating-stars">★★★</span><span class="rating-badge badge-neutral">Neutral</span></div>
+                    <div><div class="review-text">"Package arrived OK but tracking never updated."</div><div class="review-meta"><span><i class="far fa-user"></i> Oleg M.</span> <span><i class="far fa-clock"></i> 2d ago</span></div></div>
+                    <div><span class="status">Note added</span></div>
+                    <div class="actions"><button class="action-btn">Respond</button><button class="action-btn note-btn"><i class="fas fa-sticky-note"></i></button></div>
+                </div>
+                <!-- review 5 negative (extra) -->
+                <div class="review-row negative-highlight" data-rating="1">
+                    <div class="platform"><i class="fab fa-google google"></i> <span>Google</span></div>
+                    <div><span class="rating-stars">★</span><span class="rating-badge badge-negative">Negative</span></div>
+                    <div><div class="review-text">"Rude driver, shouted at my wife. Never again."</div><div class="review-meta"><span><i class="far fa-user"></i> Pavel R.</span> <span><i class="far fa-clock"></i> 6h ago</span></div></div>
+                    <div><span class="status new">New</span></div>
+                    <div class="actions"><button class="action-btn">Respond</button><button class="action-btn note-btn"><i class="far fa-sticky-note"></i></button></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- tiny toast placeholder (hidden) -->
+        <div id="toast" class="toast-msg">✨ Review added (demo)</div>
+    </div>
+
+    <script>
+        (function() {
+            const toast = document.getElementById('toast');
+            const addBtn = document.getElementById('addReviewBtn');
+            
+            // filter buttons demo (alerts)
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    const filterText = this.innerText.trim();
+                    toast.style.opacity = '1';
+                    toast.innerText = `🔍 Filtering: ${filterText}`;
+                    setTimeout(() => toast.style.opacity = '0', 1500);
+                });
+            });
+
+            // action buttons demo (respond/note)
+            document.querySelectorAll('.action-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const action = this.innerText.includes('Respond') ? 'respond' : 'note';
+                    toast.style.opacity = '1';
+                    toast.innerText = action === 'respond' ? '📝 Respond clicked (demo)' : '📌 Note added (demo)';
+                    setTimeout(() => toast.style.opacity = '0', 1300);
+                });
+            });
+
+            // main add review button (user input)
+            addBtn.addEventListener('click', function() {
+                const platform = document.getElementById('platformSelect').value;
+                const rating = parseInt(document.getElementById('ratingSelect').value);
+                const customer = document.getElementById('customerName').value || 'Customer';
+                const review = document.getElementById('reviewText').value || 'No review text';
+
+                // build star string
+                const stars = '★'.repeat(rating) + '☆'.repeat(5-rating);
+                const isNegative = rating <= 2;
+                const badgeClass = rating >= 4 ? 'badge-positive' : (rating === 3 ? 'badge-neutral' : 'badge-negative');
+                const badgeText = rating >= 4 ? 'Positive' : (rating === 3 ? 'Neutral' : 'Negative');
+                const platformIcon = platform.includes('Google') ? 'fab fa-google google' : (platform.includes('Yandex') ? 'fas fa-map yandex' : 'fas fa-share-alt social');
+                const platformShort = platform.includes('Google') ? 'Google' : (platform.includes('Yandex') ? 'Yandex' : 'Social');
+
+                // create new row html
+                const newRow = document.createElement('div');
+                newRow.className = `review-row ${isNegative ? 'negative-highlight' : ''}`;
+                newRow.setAttribute('data-rating', rating);
+                newRow.innerHTML = `
+                    <div class="platform"><i class="${platformIcon}"></i> <span>${platformShort}</span></div>
+                    <div><span class="rating-stars">${stars}</span><span class="rating-badge ${badgeClass}">${badgeText}</span></div>
+                    <div><div class="review-text">"${review}"</div><div class="review-meta"><span><i class="far fa-user"></i> ${customer}</span> <span><i class="far fa-clock"></i> just now</span></div></div>
+                    <div><span class="status new">New</span></div>
+                    <div class="actions"><button class="action-btn">Respond</button><button class="action-btn note-btn"><i class="far fa-sticky-note"></i></button></div>
+                `;
+
+                // attach event listeners to new buttons
+                const respondBtn = newRow.querySelector('.action-btn');
+                const noteBtn = newRow.querySelector('.note-btn');
+                respondBtn.addEventListener('click', function(e) { e.stopPropagation(); showToast('📝 Respond clicked (demo)'); });
+                noteBtn.addEventListener('click', function(e) { e.stopPropagation(); showToast('📌 Note added (demo)'); });
+
+                // insert at top
+                const list = document.getElementById('reviewsList');
+                list.insertBefore(newRow, list.firstChild);
+
+                // show success toast
+                showToast('✅ New review added at top!');
+            });
+
+            function showToast(msg) {
+                toast.style.opacity = '1';
+                toast.innerText = msg;
+                setTimeout(() => toast.style.opacity = '0', 1700);
+            }
+
+            // negative only filter demo (extra: highlight only)
+            document.querySelectorAll('.filter-btn')[1].addEventListener('click', function() {
+                document.querySelectorAll('.review-row').forEach(r => {
+                    const rating = r.getAttribute('data-rating');
+                    if (rating && parseInt(rating) <= 2) r.style.display = 'grid';
+                    else if (rating) r.style.display = 'none';
+                });
+            });
+            document.querySelectorAll('.filter-btn')[0].addEventListener('click', function() {
+                document.querySelectorAll('.review-row').forEach(r => r.style.display = 'grid');
+            });
+
+            // reset any stray inline styles when clicking other filters (simplified)
+            document.querySelectorAll('.filter-btn:not(.filter-btn:nth-child(2)):not(.filter-btn:nth-child(1))').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.review-row').forEach(r => r.style.display = 'grid');
+                });
+            });
+        })();
+    </script>
+
+    <!-- hidden toast container (display inline) -->
+    <div id="toast" class="toast-msg">✨ Ready</div>
+</body>
+</html>
